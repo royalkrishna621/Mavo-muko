@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Mavo Muko — Quit Mava Forever</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:wght@400;500;700&family=Noto+Sans+Gujarati:wght@400;700;900&display=swap');
+
+  :root {
+    --saffron: #FF6B00;
+    --turmeric: #F5A623;
+    --cream: #FFF8EE;
+    --deepGreen: #1A4731;
+    --mint: #4CAF82;
+    --softGreen: #E8F5EE;
+    --clay: #C1440E;
+    --sand: #F0DFC0;
+    --dark: #1C1008;
+    --white: #FFFFFF;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Lora', 'Noto Sans Gujarati', Georgia, serif;
+    background: var(--cream);
+    color: var(--dark);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+  }
+
+  #app {
+    width: 100%;
+    max-width: 480px;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+    background: var(--cream);
+  }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* Language Selector */
+  .lang-selector-container {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    z-index: 10;
+  }
+  .lang-btn {
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #fff;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-family: 'DM Sans', 'Noto Sans Gujarati', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .lang-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+  }
+  .dash-header .lang-btn {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+
+  /* ── LANDING ── */
+  #landing {
+    min-height: 100vh;
+    background: linear-gradient(160deg, var(--deepGreen) 0%, #0D2B1E 60%, #1A3020 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 0 48px;
+    position: relative;
+    overflow: hidden;
+  }
+  #landing::before {
+    content:''; position:absolute; top:-60px; right:-60px;
+    width:300px; height:300px; border-radius:50%;
+    background:rgba(76,175,130,0.07); pointer-events:none;
+  }
+  #landing::after {
+    content:''; position:absolute; bottom:-40px; left:-40px;
+    width:200px; height:200px; border-radius:50%;
+    background:rgba(255,107,0,0.07); pointer-events:none;
+  }
+
+  .landing-hero { width:100%; text-align:center; padding:60px 32px 40px; }
+
+  .badge {
+    display:inline-block; background:var(--saffron); color:#fff;
+    font-size:11px; font-weight:700; letter-spacing:2px;
+    text-transform:uppercase; padding:6px 16px; border-radius:20px;
+    margin-bottom:28px; font-family:'DM Sans',sans-serif;
+  }
+
+  .hero-title {
+    font-size:44px; font-weight:900; color:#fff; line-height:1.1;
+    margin-bottom:16px;
+  }
+  .hero-accent { color:var(--turmeric); font-style:italic; }
+
+  .hero-sub {
+    font-size:16px; color:rgba(255,255,255,0.7);
+    line-height:1.6; margin-bottom:40px; font-family:'DM Sans', 'Noto Sans Gujarati', sans-serif;
+  }
+
+  .stat-row { display:flex; gap:12px; justify-content:center; margin-bottom:40px; }
+  .stat-box {
+    background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.12);
+    border-radius:16px; padding:16px 20px; text-align:center;
+    backdrop-filter:blur(10px);
+  }
+  .stat-num { font-size:26px; font-weight:900; color:var(--turmeric); display:block; }
+  .stat-label { font-size:11px; color:rgba(255,255,255,0.6); letter-spacing:1px; font-family:'DM Sans', 'Noto Sans Gujarati', sans-serif; line-height:1.4; }
+
+  .cta-btn {
+    background:linear-gradient(135deg, var(--saffron), var(--turmeric));
+    color:#fff; border:none; border-radius:16px;
+    padding:18px 48px; font-size:18px; font-weight:700;
+    cursor:pointer; box-shadow:0 8px 32px rgba(255,107,0,0.4);
+    width:80%; letter-spacing:0.5px; font-family:'DM Sans', 'Noto Sans Gujarati', sans-serif;
+    transition:transform 0.15s, box-shadow 0.15s;
+  }
+  .cta-btn:hover { transform:translateY(-2px); box-shadow:0 12px 40px rgba(255,107,0,0.5); }
+  .cta-btn:active { transform:translateY(0); }
+
+  .landing-note { color:rgba(255,255,255,0.35); font-size:12px; margin-top:20px; font-family:'DM Sans',sans-serif; }
+
+  .why-box {
+    width:90%; background:rgba(255,255,255,0.05);
+    border-radius:20px; padding:20px 24px;
+    border:1px solid rgba(255,255,255,0.08); margin-top:8px;
+  }
+  .why-title {
+    color:var(--turmeric); font-weight:700; font-size:13px;
+    letter-spacing:1px; text-transform:uppercase;
+    margin-bottom:12px; font-family:'DM Sans', 'Noto Sans Gujarati', sans-serif;
+  }
+  .why-item { display:flex; gap:12px; margin-bottom:10px; align-items:flex-start; }
+  .why-emoji { font-size:20px; flex-shrink:0; }
+  .why-item-title { color:#fff; font-weight:700; font-size:14px; }
+  .why-item-desc { color:rgba(255,255,255,0.5); font-size:13px; font-family:'DM Sans', 'Noto Sans Gujarati', sans-serif; }
+
+  /* ── SETUP ── */
+  #setup { min-height:100vh; background:var(--cream); padding:48px 28px; }
+
+  .progress-bar { display:flex; gap:8px; margin-bottom:32px; }
+  .progress-seg {
+    height:4px; flex:1; border-radius:2px;
+    background:var(--sand); transition:background 0.3s;
+  }
+  .progress-seg.done { background:var(--deepGreen); }
+
+  .setup-title { font-size:28px; font-weight:900; margin-bottom:8px; color:var(--deepGreen); }
+  .setup-sub { font-size:15px; color:#666; margin-bottom:36px; line-height:1.5; font-family:'DM Sans', 'Noto Sans Gujarati', sans-serif; }
+
+  .field-label {
+    font-size:13px; font-weight:700; color:var(--deepGreen);
+    letter-spacing:1px; text-transform:uppercase;
+    margin-bottom:8px; display:block; font-family:'DM Sans', 'Noto Sans Gujarati', sans-serif;
+  }
+  .field-input, .field-select {
+    width:100%; padding:14px 16px; border-radius:12px;
+    border:2px solid var(--sand); font-size:16px;
+    background:#fff; color:var(--dark); margin-bottom:24px;
+    font-family:'Lora', 'Noto Sans Gujarati', Georgia, serif; outline:none;
+    transition:border-color 0.2s;
+  }
+  .field-input:focus, .field-select:focus { border-color:var(--mint); }
+
+  .primary-btn {
+    background:linear-gradient(135deg, var(--deepGreen), #2D6B4A);
+    color:#fff; border:none; border-radius:14px;
+    padding:16px 32px; font-size:16px; font-weight:700;
+    cursor:pointer; width:100%; margin-top:8px;
+    font-family:'DM Sans', 'Noto Sans Gujarati', sans-serif; transition:transform 0.15s;
+  }
+  .primary-btn:hover { transform:translateY(-1px); }
+  .primary-btn:disabled { opacity:0.5; cursor:not-allowed; transform:none; }
+
+  .commit-box {
+    background:linear-gradient(135deg, var(--softGreen), #D0EBD8);
+    border-radius:20px; padding:24px; margin-bottom:32px;
+    border:1px solid rgba(76,175,130,0.3);
+  }
+  .commit-quote { font-size:18px; font-weight:700; color:var(--deepGreen); margin-bottom:8px; font-style:italic; }
+  .commit-sub { font-size:14px; color:var(--mint); font-family:'DM Sans', 'Noto Sans Gujarati', sans-serif; }
+
+  .setup-step { display:none; }
+  .setup-step.active { display:block; }
+
+  /* ── DASHBOARD ── */
+  #dashboard { background:var(--cream); min-height:100vh; padding-bottom:100px; }
+
+  .dash-header {
+    background:linear-gradient(135deg, var(--deepGreen), #0D2B1E);
+    padding:40px 24px 60px; position:relative; overflow:hidden;
+  }
+  .dash-greeting {
+    font-size:14px; color:rgba(255,255,255,0.6);
+    letter-spacing:1px; text-transform:uppercase;
+    margin-bottom:4px; font-family:'DM Sans', 'Noto Sans Gujarati', sans-serif;
+  }
+  .dash-name { font-size:26px; font-weight:900; color:#fff; margin-bottom:24px; }
+
+  .day-counter {
+    background:rgba(255,255,255,0.1); border-radius:20px;
+    padding:20px 24px; border:1px solid rgba(255,255,255,0.15);
+    backdrop-filter:blur(10px);
+  }
+  .day-num { font-size:72px; font-weight:900; color:var(--turmeric); line-height:1; display:block; }
+  .day-label {
+    font-size:16px; color:rgba(255,255,255,0.7);
+    letter-spacing:2px; text-transform:uppercase; font-family:'DM Sans', 'Noto Sans Gujarati', sans-serif;
+  }
+  .progress-track {
+    margin-top:12px; background:rgba(255,255,255,0.1);
+    border-radius:8px; height:6px; overflow:hidden;
+  }
+  .progress-fill {
+    height:100%; border-radius:8px;
+    background:linear-gradient(90deg, var(--mint), var(--turmeric));
+    transition:width 1s ease;
+  }
+  .progress-note { color:rgba(255,255,255,0.5); font-size:12px; margin-top:6px; font-family:'DM Sans', 'Noto Sans Gujarati', sans-serif; }
+
+  .content { padding:0 20px; margin-top:-20px; }
+
+  .card {
+    background:#fff; border-radius:20px; padding:20px;
+    margin-bottom:16px; box-shadow:0 4px 20px rgba(0,0,0,0.06);
+  }
+  .card-title {
+    font-size:13px; font-weight:700; color:var(--mint);
+    letter-spacing:1.5px; text-transform:uppercase;
+    margin-bottom:12px; font-family:'DM Sans', 'Noto Sans Gujarati', sans-serif;
+  }
+
+  .sos-btn {
+    background:linear-gradient(135deg, var(--clay), #E05A20);
+    color:#fff; border:none; border-radius:18px;
+    padding:20px; font-size:20px; font-weight:900;
+    cursor:pointer; width:100%;
+    box-shadow:0 8px 24px rgba(193,68,14,0.35);
+    font-family:'DM Sans', 'Noto Sans Gujarati', sans-serif;
+    transition:transform 0.15s, box-shadow 0.15s;
+  }
+  .sos-btn:hover { transform:scale(1.02); box-shadow:0 12px 32px rgba(193,68,14,0.45); }
+  .craving-count { font-size:12px; color:#999; margin-top:10px; text-align:center; font-family:'DM Sans', 'Noto Sans Gujarati', sans-serif; }
+
+  .checkin-row { display:flex; gap:12px; }
+  .checkin-yes {
+    flex:1; background:var(--softGreen); border:2px solid var(--mint);
+    color:var(--deepGreen); border-radius:12px; padding:12px;
+    cursor:pointer; font-size:14px; font-weight:700;
+    font-family:'DM Sans', 'Noto Sans Gujarati', sans-serif; transition:transform 0.1s;
+  }
+  .checkin-no {
+    flex:1; background:#FFF0F0; border:2px solid #FFAAAA;
+    color:var(--clay); border-radius:12px; padding:12px;
+    cursor:pointer; font-size:14px; font-weight:700;
+    font-family:'DM Sans', 'Noto Sans Gujarati', sans-serif; transition:transform 0.1s;
+  }
+  .checkin-yes:hover, .checkin-no:hover { transform:scale(1.03); }
+  .checkin-result { text-align:center; padding:8px 0; }
+  .checkin-emoji { font-size:32px; display:block; margin-bottom:8px; }
+  .checkin-msg { font-weight:700; font-size:15px; color:var(--deepGreen); font-family:'DM Sans', 'Noto Sans Gujarati', sans-serif; }
+
+  .tip-card {
+    background:linear-gradient(135deg, var(--deepGreen), #2D5C3A);
+    color:#fff;
+  }
+  .tip-card .card-title { color:var(--turmeric); }
+  .tip-text { font-size:16px; line-height:1.6; font-style:italic; }
+
+  .stats-row { display:flex; gap:12px; }
+  .stat-card { flex:1; background:var(--softGreen); border-radius:16px; padding:16px; text-align:center; }
+  .stat-card-num { font-size:28px; font-weight:900; color:var(--deepGreen); display:block; }
+  .stat-card-label { font-size:11px; color:var(--mint); letter-spacing:1px; text-transform:uppercase; margin-top:2px; font-family:'DM Sans', 'Noto Sans Gujarati', sans-serif; }
+
+  .milestone-row { display:flex; gap:8px; overflow-x:auto; padding-bottom:8px; scrollbar-width:none; }
+  .milestone-row::-webkit-scrollbar { display:none; }
+  .milestone {
+    min-width:100px; background:var(--softGreen); border-radius:14px;
+    padding:12px; text-align:center;
+    border:1px solid rgba(76,175,130,0.2); flex-shrink:0;
+    transition:transform 0.2s;
+  }
+  .milestone.done {
+    background:linear-gradient(135deg, var(--deepGreen), #2D6B4A);
+    border:none;
+  }
+  .milestone.next { outline:2px dashed var(--saffron); }
+  .milestone-emoji { font-size:24px; }
+  .milestone-day { font-size:11px; font-weight:700; margin-top:4px; font-family:'DM Sans', 'Noto Sans Gujarati', sans-serif; }
+  .milestone.done .milestone-day { color:var(--turmeric); }
+  .milestone:not(.done) .milestone-day { color:var(--deepGreen); }
+  .milestone-title { font-size:10px; margin-top:2px; line-height:1.3; font-family:'DM Sans', 'Noto Sans Gujarati', sans-serif; }
+  .milestone.done .milestone-title { color:rgba(255,255,255,0.7); }
+  .milestone:not(.done) .milestone-title { color:#888; }
+
+  .next-milestone-card { background:var(--softGreen); border:1px solid rgba(76,175,130,0.25); }
+  .next-ms-row { display:flex; align-items:center; gap:16px; }
+  .next-ms-emoji { font-size:40px; flex-shrink:0; }
+  .next-ms-title { font-weight:700; color:var(--deepGreen); font-size:16px; margin-bottom:4px; }
+  .next-ms-desc { color:#555; font-size:14px; font-family:'DM Sans', 'Noto Sans Gujarati', sans-serif; margin-bottom:4px; }
+  .next-ms-days { color:var(--mint); font-size:13px; font-weight:700; font-family:'DM Sans', 'Noto Sans Gujarati', sans-serif; }
+
+  .alt-item { display:flex; gap:12px; padding:10px 0; border-bottom:1px solid var(--sand); }
+  .alt-item:last-child { border-bottom:none; }
+  .alt-emoji { font-size:22px; flex-shrink:0; }
+  .alt-title { font-weight:700; font-size:14px; color:var(--dark); }
+  .alt-desc { font-size:13px; color:#888; font-family:'DM Sans', 'Noto Sans Gujarati', sans-serif; }
+
+  /* ── NAV ── */
+  .nav {
+    position:fixed; bottom:0; left:50%; transform:translateX(-50%);
+    width:100%; max-width:480px;
+    background:#fff; border-top:1px solid var(--sand);
+    display:flex; justify-content:space-around;
+    padding:12px 0 20px; z-index:50;
+  }
+  .nav-btn {
+    background:none; border:none; display:flex;
+    flex-direction:column; align-items:center; gap:4px;
+    cursor:pointer; font-size:10px; color:#bbb;
+    letter-spacing:0.5px; font-family:'DM Sans', 'Noto Sans Gujarati', sans-serif;
+    transition:color 0.2s;
+  }
+  .nav-btn.active { color:var(--deepGreen); }
+  .nav-icon { font-size:22px; }
+
+  /* ── SOS OVERLAY ── */
+  #sos-overlay {
+    position:fixed; inset:0;
+    background:rgba(26,71,49,0.96);
+    display:none; flex-direction:column;
+    align-items:center; justify-content:center;
+    z-index:100; padding:32px;
+    backdrop-filter:blur(20px);
+  }
+  #sos-overlay.visible { display:flex; }
+
+  .sos-title { font-size:30px; font-weight:900; color:#fff; text-align:center; margin-bottom:8px; }
+  .sos-subtitle { font-size:16px; color:rgba(255,255,255,0.6); text-align:center; margin-bottom:40px; font-family:'DM Sans', 'Noto Sans Gujarati', sans-serif; }
+
+  .timer-circle {
+    width:140px; height:140px; border-radius:50%;
+    background:rgba(255,255,255,0.08);
+    border:4px solid var(--turmeric);
+    display:flex; align-items:center; justify-content:center; margin-bottom:40px;
+  }
+  .timer-num { font-size:48px; font-weight:900; color:var(--turmeric); }
+
+  .sos-steps { width:100%; margin-bottom:32px; }
+  .sos-step {
+    background:rgba(255,255,255,0.08); border-radius:12px;
+    padding:14px 16px; margin-bottom:10px; color:#fff;
+    font-size:15px; display:flex; align-items:center; gap:12px;
+    font-family:'DM Sans', 'Noto Sans Gujarati', sans-serif;
+  }
+  .sos-dot { width:8px; height:8px; border-radius:50%; background:var(--turmeric); flex-shrink:0; }
+
+  .sos-btns { display:flex; gap:12px; width:100%; }
+  .sos-close-btn {
+    flex:1; background:rgba(255,255,255,0.12); color:#fff;
+    border:1px solid rgba(255,255,255,0.2); border-radius:12px;
+    padding:14px 16px; font-size:14px; cursor:pointer;
+    font-family:'DM Sans', 'Noto Sans Gujarati', sans-serif; transition:background 0.2s;
+  }
+  .sos-ok-btn {
+    flex:1; background:rgba(76,175,130,0.2); color:var(--mint);
+    border:1px solid var(--mint); border-radius:12px;
+    padding:14px 16px; font-size:14px; cursor:pointer;
+    font-family:'DM Sans', 'Noto Sans Gujarati', sans-serif;
+  }
+
+  /* Animations */
+  @keyframes fadeIn { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+  .card { animation: fadeIn 0.4s ease both; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div id="landing" class="screen active">
+    <div class="lang-selector-container">
+      <button class="lang-btn" onclick="toggleLanguage()" id="langBtn">ગુજરાતી</button>
+    </div>
+
+    <div class="landing-hero">
+      <span class="badge" id="lblBadge">🌿 Free · Gujarati · No Judgment</span>
+      <h1 class="hero-title" id="lblHeroTitle">
+        Mavo Muko<br/>
+        <span class="hero-accent">Forever.</span>
+      </h1>
+      <p class="hero-sub" id="lblHeroSub">A 30-day guided journey to quit mava — designed for how Gujaratis actually live, work, and feel.</p>
+
+      <div class="stat-row">
+        <div class="stat-box">
+          <span class="stat-num">3</span>
+          <span class="stat-label" id="lblStat1">Addictive<br/>chemicals</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-num">30</span>
+          <span class="stat-label" id="lblStat2">Days to<br/>freedom</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-num">0</span>
+          <span class="stat-label" id="lblStat3">Cost to<br/>you</span>
+        </div>
+      </div>
+
+      <button class="cta-btn" id="lblCtaBtn" onclick="goTo('setup')">Start My Quit Journey →</button>
+      <p class="landing-note" id="lblLandingNote">No sign-up needed · Start right now</p>
+    </div>
+
+    <div class="why-box">
+      <p class="why-title" id="lblWhyTitle">Why Mava is So Hard to Quit</p>
+      <div class="why-item">
+        <span class="why-emoji">🧪</span>
+        <div><div class="why-item-title" id="lblWhy1Title">Nicotine</div><div class="why-item-desc" id="lblWhy1Desc">Creates physical dependence within days</div></div>
+      </div>
+      <div class="why-item">
+        <span class="why-emoji">🌰</span>
+        <div><div class="why-item-title" id="lblWhy2Title">Arecoline</div><div class="why-item-desc" id="lblWhy2Desc">Supari's own addictive stimulant compound</div></div>
+      </div>
+      <div class="why-item">
+        <span class="why-emoji">🧱</span>
+        <div><div class="why-item-title" id="lblWhy3Title">Chuna (Lime)</div><div class="why-item-desc" id="lblWhy3Desc">Turbocharges absorption of both the above</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="setup" class="screen">
+    <div class="progress-bar">
+      <div class="progress-seg" id="seg1"></div>
+      <div class="progress-seg" id="seg2"></div>
+      <div class="progress-seg" id="seg3"></div>
+    </div>
+
+    <div class="setup-step active" id="step1">
+      <h2 class="setup-title" id="lblStep1Title">What's your name?</h2>
+      <p class="setup-sub" id="lblStep1Sub">This journey is personal. Let's make it yours.</p>
+      <label class="field-label" id="lblStep1Label">Your Name</label>
+      <input class="field-input" id="nameInput" type="text" placeholder="e.g. Rajesh" oninput="checkName()"/>
+      <button class="primary-btn" id="step1btn" onclick="goStep(2)" disabled>Continue →</button>
+    </div>
+
+    <div class="setup-step" id="step2">
+      <h2 class="setup-title" id="lblStep2Title">Your current habit</h2>
+      <p class="setup-sub" id="lblStep2Sub">Be honest — this helps us personalize your plan.</p>
+      <label class="field-label" id="lblStep2Label1">Mava per day (approx.)</label>
+      <select class="field-select" id="perDayInput">
+        <option value="2" id="optPerDay1">1–2 times</option>
+        <option value="4" selected id="optPerDay2">3–5 times</option>
+        <option value="8" id="optPerDay3">6–10 times</option>
+        <option value="12" id="optPerDay4">10+ times</option>
+      </select>
+      <label class="field-label" id="lblStep2Label2">How many years?</label>
+      <select class="field-select" id="yearsInput">
+        <option value="<1" id="optYears1">Less than 1 year</option>
+        <option value="1-2" selected id="optYears2">1–2 years</option>
+        <option value="3-5" id="optYears3">3–5 years</option>
+        <option value="5-10" id="optYears4">5–10 years</option>
+        <option value="10+" id="optYears5">10+ years</option>
+      </select>
+      <button class="primary-btn" id="lblStep2Btn" onclick="goStep(3)">Continue →</button>
+    </div>
+
+    <div class="setup-step" id="step3">
+      <h2 class="setup-title" id="lblStep3Title">Make your commitment</h2>
+      <p class="setup-sub" id="lblStep3Sub">Today is Day 1. No matter what happened before — it starts now.</p>
+      <div class="commit-box">
+        <p class="commit-quote" id="commitQuote">"..., I am choosing health."</p>
+        <p class="commit-sub" id="lblStep3CommitSub">By starting, you're joining thousands who've freed themselves from mava.</p>
+      </div>
+      <button class="primary-btn" id="lblStep3Btn" onclick="startJourney()">🌱 Begin My 30-Day Journey</button>
+    </div>
+  </div>
+
+  <div id="dashboard" class="screen">
+    <div class="dash-header">
+      <div class="lang-selector-container">
+        <button class="lang-btn" onclick="toggleLanguage()" id="dashLangBtn">ગુજરાતી</button>
+      </div>
+
+      <p class="dash-greeting" id="dashDay">Day 1 of 30</p>
+      <p class="dash-name" id="dashName">Jai Ho 🙏</p>
+      <div class="day-counter">
+        <span class="day-num" id="dayNum">0</span>
+        <span class="day-label" id="lblSoberDays">Days Mava-Free</span>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill" style="width:0%"></div>
+        </div>
+        <p class="progress-note" id="progressNote">30 days to your milestone</p>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <div class="card" style="padding:16px">
+        <button class="sos-btn" id="lblSosBtn" onclick="logCraving()">🚨 SOS — Craving Right Now!</button>
+        <p class="craving-count" id="cravingCount" style="display:none"></p>
+      </div>
+
+      <div class="card">
+        <p class="card-title" id="lblCheckInCardTitle">Today's Check-In</p>
+        <div id="checkin-q">
+          <p id="lblCheckInQuestion" style="font-size:15px;margin-bottom:16px;color:#555;font-family:'DM Sans', 'Noto Sans Gujarati', sans-serif;">Did you use mava today?</p>
+          <div class="checkin-row">
+            <button class="checkin-yes" id="lblCheckInYes" onclick="checkIn(false)">✅ No, I'm clean!</button>
+            <button class="checkin-no" id="lblCheckInNo" onclick="checkIn(true)">😔 I slipped</button>
+          </div>
+        </div>
+        <div id="checkin-result" class="checkin-result" style="display:none">
+          <span class="checkin-emoji" id="checkinEmoji"></span>
+          <p class="checkin-msg" id="checkinMsg"></p>
+        </div>
+      </div>
+
+      <div class="card tip-card">
+        <p class="card-title" id="lblTipTitle">Today's Tip</p>
+        <p class="tip-text" id="tipText"></p>
+      </div>
+
+      <div class="card">
+        <p class="card-title" id="lblProgressTitle">Your Progress</p>
+        <div class="stats-row">
+          <div class="stat-card">
+            <span class="stat-card-num" id="moneySaved">₹0</span>
+            <span class="stat-card-label" id="lblSaved">Saved</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-card-num" id="cravingsStat">0</span>
+            <span class="stat-card-label" id="lblCravingsBeat">Cravings Beat</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-card-num" id="percentStat">0%</span>
+            <span class="stat-card-label" id="lblComplete">Complete</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <p class="card-title" id="lblMilestonesTitle">Milestones</p>
+        <div class="milestone-row" id="milestoneRow"></div>
+      </div>
+
+      <div class="card next-milestone-card">
+        <p class="card-title" id="lblNextMilestonesTitle">Next Milestone</p>
+        <div class="next-ms-row">
+          <span class="next-ms-emoji" id="nextEmoji">🌱</span>
+          <div>
+            <p class="next-ms-title" id="nextTitle"></p>
+            <p class="next-ms-desc" id="nextDesc"></p>
+            <p class="next-ms-days" id="nextDays"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <p class="card-title" id="lblAltTitle">Healthy Alternatives</p>
+        <div class="alt-item">
+          <span class="alt-emoji">🌿</span>
+          <div>
+            <p class="alt-title" id="lblAlt1Title">Saunf (Fennel)</p>
+            <p class="alt-desc" id="lblAlt1Desc">Same mouth activity, aids digestion</p>
+          </div>
+        </div>
+        <div class="alt-item">
+          <span class="alt-emoji">💚</span>
+          <div>
+            <p class="alt-title" id="lblAlt2Title">Cardamom (Elaichi)</p>
+            <p class="alt-desc" id="lblAlt2Desc">Freshens breath, calms nerves</p>
+          </div>
+        </div>
+        <div class="alt-item">
+          <span class="alt-emoji">🍬</span>
+          <div>
+            <p class="alt-title" id="lblAlt3Title">Sugar-free gum</p>
+            <p class="alt-desc" id="lblAlt3Desc">Manages jaw craving instantly</p>
+          </div>
+        </div>
+        <div class="alt-item">
+          <span class="alt-emoji">🧊</span>
+          <div>
+            <p class="alt-title" id="lblAlt4Title">Cold water</p>
+            <p class="alt-desc" id="lblAlt4Desc">Shocks a craving away in 60 sec</p>
+          </div>
+        </div>
+      </div>
+
+    </div><nav class="nav">
+      <button class="nav-btn active" onclick=""><span class="nav-icon">🏠</span><span id="lblNavHome">Home</span></button>
+      <button class="nav-btn" onclick=""><span class="nav-icon">📊</span><span id="lblNavProgress">Progress</span></button>
+      <button class="nav-btn" onclick=""><span class="nav-icon">🤝</span><span id="lblNavSupport">Support</span></button>
+      <button class="nav-btn" onclick=""><span class="nav-icon">⚕️</span><span id="lblNavDoctor">Doctor</span></button>
+    </nav>
+  </div>
+
+  <div id="sos-overlay">
+    <p class="sos-title" id="sosTitle">🧘 Box Breathing</p>
+    <p class="sos-subtitle" id="lblSosSubtitle">This craving will pass in under 5 minutes</p>
+    <div class="timer-circle">
+      <span class="timer-num" id="sosTimerNum">60</span>
+    </div>
+    <div class="sos-steps" id="sosSteps"></div>
+    <div class="sos-btns">
+      <button class="sos-close-btn" id="lblSosTryAnother" onclick="nextSOS()">Try another</button>
+      <button class="sos-ok-btn" id="lblSosOk" onclick="closeSOS()">✓ I'm okay now</button>
+    </div>
+  </div>
+
+</div><script>
+// State
+let state = {
+  screen: 'landing',
+  setupStep: 1,
+  name: '',
+  perDay: 4,
+  quitDate: null,
+  daysSober: 0,
+  cravingCount: 0,
+  checkedIn: false,
+  sosIndex: 0,
+  sosTimerInterval: null,
+  lang: 'gu', // 'en' or 'gu' - Defaults to Gujarati
+};
+
+const TRANSLATIONS = {
+  en: {
+    langBtn: "ગુજરાતી",
+    badge: "🌿 Free · Gujarati · No Judgment",
+    heroTitle: "Mavo Muko<br/><span class=\"hero-accent\">Forever.</span>",
+    heroSub: "A 30-day guided journey to quit mava — designed for how Gujaratis actually live, work, and feel.",
+    stat1: "Addictive<br/>chemicals",
+    stat2: "Days to<br/>freedom",
+    stat3: "Cost to<br/>you",
+    ctaBtn: "Start My Quit Journey →",
+    landingNote: "No sign-up needed · Start right now",
+    whyTitle: "Why Mava is So Hard to Quit",
+    why1Title: "Nicotine",
+    why1Desc: "Creates physical dependence within days",
+    why2Title: "Arecoline",
+    why2Desc: "Supari's own addictive stimulant compound",
+    why3Title: "Chuna (Lime)",
+    why3Desc: "Turbocharges absorption of both the above",
+    step1Title: "What's your name?",
+    step1Sub: "This journey is personal. Let's make it yours.",
+    step1Label: "Your Name",
+    continueBtn: "Continue →",
+    step2Title: "Your current habit",
+    step2Sub: "Be honest — this helps us personalize your plan.",
+    step2Label1: "Mava per day (approx.)",
+    optPerDay1: "1–2 times",
+    optPerDay2: "3–5 times",
+    optPerDay3: "6–10 times",
+    optPerDay4: "10+ times",
+    step2Label2: "How many years?",
+    optYears1: "Less than 1 year",
+    optYears2: "1–2 years",
+    optYears3: "3–5 years",
+    optYears4: "5–10 years",
+    optYears5: "10+ years",
+    step3Title: "Make your commitment",
+    step3Sub: "Today is Day 1. No matter what happened before — it starts now.",
+    commitQuote: "\"{name}, I am choosing health.\"",
+    commitSub: "By starting, you're joining thousands who've freed themselves from mava.",
+    beginBtn: "🌱 Begin My 30-Day Journey",
+    dashGreeting: "Jai Ho, {name} 🙏",
+    dashDay: "Day {day} of 30",
+    soberDays: "Days Mava-Free",
+    daysToMilestone: "{days} days to your 30-day milestone",
+    sosBtn: "🚨 SOS — Craving Right Now!",
+    cravingsLogged: "Cravings logged today: {count} · You resisted all of them.",
+    checkInCardTitle: "Today's Check-In",
+    checkInQuestion: "Did you use mava today?",
+    checkInYes: "✅ No, I'm clean!",
+    checkInNo: "😔 I slipped",
+    tipTitle: "Today's Tip",
+    progressTitle: "Your Progress",
+    saved: "Saved",
+    cravingsBeat: "Cravings Beat",
+    complete: "Complete",
+    milestonesTitle: "Milestones",
+    nextMilestoneTitle: "Next Milestone",
+    daysAway: "{days} days away",
+    altTitle: "Healthy Alternatives",
+    alt1Title: "Saunf (Fennel)",
+    alt1Desc: "Same mouth activity, aids digestion",
+    alt2Title: "Cardamom (Elaichi)",
+    alt2Desc: "Freshens breath, calms nerves",
+    alt3Title: "Sugar-free gum",
+    alt3Desc: "Manages jaw craving instantly",
+    alt4Title: "Cold water",
+    alt4Desc: "Shocks a craving away in 60 sec",
+    navHome: "Home",
+    navProgress: "Progress",
+    navSupport: "Support",
+    navDoctor: "Doctor",
+    sosSubtitle: "This craving will pass in under 5 minutes",
+    sosTryAnother: "Try another",
+    sosOk: "✓ I'm okay now",
+    checkinYesResult: "Amazing! Keep going strong!",
+    checkinNoResult: "Slipping once doesn't erase your progress. Tomorrow is a new day."
+  },
+  gu: {
+    langBtn: "English",
+    badge: "🌿 મફત · ગુજરાતી · કોઈ જજમેન્ટ નહીં",
+    heroTitle: "માવો મુકો<br/><span class=\"hero-accent\">હંમેશા માટે.</span>",
+    heroSub: "માવો છોડવા માટેની ૩૦ દિવસની માર્ગદર્શિત સફર — ખાસ ગુજરાતીઓ માટે બનાવવામાં આવી છે.",
+    stat1: "વ્યસનકારક<br/>રસાયણો",
+    stat2: "આઝાદી સુધીના<br/>દિવસો",
+    stat3: "તમારો<br/>ખર્ચ",
+    ctaBtn: "મારી સફર શરૂ કરો →",
+    landingNote: "કોઈ સાઇન-અપની જરૂર નથી · અત્યારે જ શરૂ કરો",
+    whyTitle: "માવો છોડવો કેમ આટલો અઘરો છે?",
+    why1Title: "નિકોટીન",
+    why1Desc: "થોડા જ દિવસોમાં શારીરિક નિર્ભરતા બનાવે છે",
+    why2Title: "એરેકોલીન (Arecoline)",
+    why2Desc: "સોપારીનું પોતાનું વ્યસનકારક ઉત્તેજક સંયોજન",
+    why3Title: "ચૂનો",
+    why3Desc: "ઉપરના બંને રસાયણોનું શોષણ ઝડપી બનાવે છે",
+    step1Title: "તમારું નામ શું છે?",
+    step1Sub: "આ સફર વ્યક્તિગત છે. ચાલો તેને તમારી બનાવીએ.",
+    step1Label: "તમારું નામ",
+    continueBtn: "આગળ વધો →",
+    step2Title: "તમારી વર્તમાન આદત",
+    step2Sub: "સાચું જણાવો — આનાથી અમને તમારો પ્લાન સારો બનાવવામાં મદદ મળશે.",
+    step2Label1: "દિવસમાં કેટલા માવા? (અંદાજે)",
+    optPerDay1: "૧ થી ૨ વાર",
+    optPerDay2: "૩ થી ૫ વાર",
+    optPerDay3: "૬ થી ૧૦ વાર",
+    optPerDay4: "૧૦ થી વધુ વાર",
+    step2Label2: "કેટલા વર્ષોથી આ આદત છે?",
+    optYears1: "૧ વર્ષથી ઓછું",
+    optYears2: "૧ થી ૨ વર્ષ",
+    optYears3: "૩ થી ૫ વર્ષ",
+    optYears4: "૫ થી ૧૦ વર્ષ",
+    optYears5: "૧૦ વર્ષથી વધુ",
+    step3Title: "તમારી પ્રતિજ્ઞા લો",
+    step3Sub: "આજે પહેલો દિવસ છે. ભૂતકાળમાં ગમે તે થયું હોય — શરૂઆત આજથી થાય છે.",
+    commitQuote: "\"{name}, હું સ્વાસ્થ્ય પસંદ કરી રહ્યો છું.\"",
+    commitSub: "શરૂઆત કરીને, તમે હજારો લોકો સાથે જોડાઈ રહ્યા છો જેમણે પોતાને માવામાંથી મુક્ત કર્યા છે.",
+    beginBtn: "🌱 મારી ૩૦ દિવસની સફર શરૂ કરો",
+    dashGreeting: "જય હો, {name} 🙏",
+    dashDay: "૩૦ માંથી {day} મો દિવસ",
+    soberDays: "માવા વગરના દિવસો",
+    daysToMilestone: "તમારા લક્ષ્ય સુધી પહોંચવામાં {days} દિવસ બાકી",
+    sosBtn: "🚨 SOS — અત્યારે જ તલપ લાગી છે!",
+    cravingsLogged: "આજે રોકેલી તલપ: {count} · તમે સફળતાપૂર્વક સામનો કર્યો.",
+    checkInCardTitle: "આજનો દિવસ",
+    checkInQuestion: "શું તમે આજે માવો ખાધો?",
+    checkInYes: "✅ ના, હું ક્લીન છું!",
+    checkInNo: "😔 ભૂલ થઈ ગઈ",
+    tipTitle: "આજની ટીપ",
+    progressTitle: "તમારી પ્રગતિ",
+    saved: "બચત",
+    cravingsBeat: "તલપ રોકી",
+    complete: "પૂર્ણ",
+    milestonesTitle: "મુખ્ય સીમાચિહ્નો",
+    nextMilestoneTitle: "આગામી લક્ષ્ય",
+    daysAway: "{days} દિવસ બાકી",
+    altTitle: "સ્વસ્થ વિકલ્પો",
+    alt1Title: "વરિયાળી",
+    alt1Desc: "મોઢું ચાલુ રાખશે અને પાચનમાં મદદ કરશે",
+    alt2Title: "એલચી",
+    alt2Desc: "શ્વાસને તાજગી આપશે અને મગજ શાંત કરશે",
+    alt3Title: "શુગર-ફ્રી ચ્યુઇંગમ",
+    alt3Desc: "જડબાની ચાવવાની તલપને તાત્કાલિક શાંત કરશે",
+    alt4Title: "ઠંડુ પાણી",
+    alt4Desc: "૬૦ સેકન્ડમાં તલપને અટકાવશે",
+    navHome: "હોમ",
+    navProgress: "પ્રગતિ",
+    navSupport: "મદદ",
+    navDoctor: "ડોક્ટર",
+    sosSubtitle: "આ તલપ ૫ મિનિટમાં શાંત થઈ જશે",
+    sosTryAnother: "બીજી રીત અજમાવો",
+    sosOk: "✓ હવે હું ઠીક છું",
+    checkinYesResult: "અદભુત! આમ જ આગળ વધતા રહો!",
+    checkinNoResult: "એકવાર ભૂલ થવાથી તમારી મહેનત બેકાર નથી થતી. કાલનો દિવસ નવો છે."
+  }
+};
+
+const MILESTONES = {
+  en: [
+    { day:1,  emoji:"🌱", title:"The First Step",    desc:"You started. That's the hardest part." },
+    { day:3,  emoji:"🫁", title:"Breathing Easier",  desc:"Your gums begin to heal their surface." },
+    { day:7,  emoji:"💪", title:"One Week Strong",   desc:"Nicotine withdrawal peaks are behind you." },
+    { day:14, emoji:"🦷", title:"Mouth Healing",     desc:"Tissue inflammation is visibly reducing." },
+    { day:21, emoji:"🧠", title:"Mind Clearing",     desc:"Arecoline dependency breaking down." },
+    { day:30, emoji:"🏆", title:"30 Days Free!",     desc:"You have changed your life forever." },
+  ],
+  gu: [
+    { day:1,  emoji:"🌱", title:"પ્રથમ પગલું",         desc:"તમે શરૂઆત કરી દીધી છે. તે સૌથી મુશ્કેલ ભાગ હતો." },
+    { day:3,  emoji:"🫁", title:"સરળ શ્વાસ",         desc:"તમારા પેઢાની સપાટી રુઝાવવા લાગી છે." },
+    { day:7,  emoji:"💪", title:"એક અઠવાડિયું મજબૂત",  desc:"નિકોટિન છોડવાની સૌથી તીવ્ર અસરો હવે પાછળ રહી ગઈ છે." },
+    { day:14, emoji:"🦷", title:"મોઢામાં સુધારો",       desc:"મોઢાના સોજામાં દેખીતો ઘટાડો થયો છે." },
+    { day:21, emoji:"🧠", title:"માનસિક સ્પષ્ટતા",     desc:"સોપારીનું વ્યસન હવે સંપૂર્ણ તૂટી રહ્યું છે." },
+    { day:30, emoji:"🏆", title:"૩૦ દિવસ મુક્ત!",     desc:"તમે તમારી જિંદગી કાયમ માટે બદલી નાખી છે." },
+  ]
+};
+
+const DAILY_TIPS = {
+  en: [
+    "Chew on fennel seeds (saunf) when a craving hits — same mouth action, zero harm.",
+    "Tell one family member today. Accountability doubles your success rate.",
+    "Drink a full glass of cold water the moment a craving starts. It genuinely works.",
+    "Peak withdrawal is today. Every hour you hold on, it gets weaker.",
+    "Your gum tissue is already starting to repair itself. Feel that.",
+    "Replace after-meal mava with cardamom or a small piece of dark chocolate.",
+    "You survived 7 days. Most people quit quitting before this. You didn't.",
+    "Cravings last only 3–5 minutes. Time yourself through the next one.",
+    "The money you've saved — put it somewhere visible. A jar, a note on your phone.",
+    "Keep your hands busy. The rubbing ritual is deeply ingrained. Give your hands a task.",
+  ],
+  gu: [
+    "જ્યારે પણ તલપ લાગે ત્યારે વરિયાળી ચાવો — મોં ચાલુ રહેશે અને કોઈ નુકસાન નહીં થાય.",
+    "આજે પરિવારના કોઈ એક સભ્યને આ વાત કહો. જવાબદારીથી તમારી સફળતા બમણી થાય છે.",
+    "તલપ શરૂ થતાં જ એક આખો ગ્લાસ ઠંડુ પાણી પીવો. આ ખરેખર કામ કરે છે.",
+    "આજનો દિવસ સૌથી અઘરો હોઈ શકે છે. જેમ જેમ કલાકો વીતશે, તલપ નબળી પડતી જશે.",
+    "તમારા પેઢા આપમેળે સાજા થવા લાગ્યા છે. તેને અનુભવો.",
+    "જમ્યા પછી માવાની જગ્યાએ એલચી અથવા ડાર્ક ચોકલેટનો નાનો ટુકડો લો.",
+    "તમે ૭ દિવસ પસાર કરી લીધા છે. મોટાભાગના લોકો આ પહેલા હાર માની લે છે, પણ તમે નહીં.",
+    "કોઈપણ તલપ માત્ર ૩ થી ૫ મિનિટ જ રહે છે. ઘડિયાળ જુઓ અને આ સમય પસાર થવા દો.",
+    "તમે બચાવેલા પૈસા કોઈ એવી જગ્યાએ રાખો જ્યાં તમે તેને જોઈ શકો.",
+    "તમારા હાથને કોઈ કામમાં વ્યસ્ત રાખો. માવો ઘસવાની આદતને બદલવા હાથને વ્યસ્ત રાખવા જરૂરી છે."
+  ]
+};
+
+const SOS_EXERCISES = {
+  en: [
+    { title:"Box Breathing", steps:["Inhale for 4 seconds","Hold for 4 seconds","Exhale for 4 seconds","Hold for 4 seconds"], duration:60 },
+    { title:"Cold Water Trick", steps:["Get a glass of cold water","Drink it slowly","Focus on the sensation","The craving will pass"], duration:45 },
+    { title:"5-4-3-2-1 Grounding", steps:["Name 5 things you see","4 things you can touch","3 things you hear","2 things you smell","1 thing you taste"], duration:90 },
+  ],
+  gu: [
+    { title:"બોક્સ બ્રીધિંગ (ઊંડા શ્વાસ)", steps:["૪ સેકન્ડ શ્વાસ અંદર લો","૪ સેકન્ડ શ્વાસ રોકી રાખો","૪ સેકન્ડ શ્વાસ બહાર કાઢો","૪ સેકન્ડ શ્વાસ રોકી રાખો"], duration:60 },
+    { title:"ઠંડા પાણીની કરામત", steps:["એક ગ્લાસ ઠંડુ પાણી લો","તેને ધીમે-ધીમે પીવો","પાણીના અનુભવ પર ધ્યાન આપો","તલપ શાંત થઈ જશે"], duration:45 },
+    { title:"૫-૪-૩-૨-૧ ગ્રાઉન્ડિંગ", steps:["જોઈ શકાય તેવી ૫ વસ્તુઓ યાદ કરો","સ્પર્શ કરી શકાય તેવી ૪ વસ્તુઓ અડો","સંભળાતી ૩ વસ્તુઓ સાંભળો","૨ વસ્તુઓ સૂંઘો","૧ વસ્તુ સ્વાદ લો"], duration:90 }
+  ]
+};
+
+// Toggle Language Function
+function toggleLanguage() {
+  state.lang = state.lang === 'en' ? 'gu' : 'en';
+  applyLanguage();
+  if (state.screen === 'dashboard') {
+    updateDashboard();
+  } else if (state.screen === 'setup') {
+    goStep(state.setupStep);
+  }
+}
+
+// Apply Static Language Translations
+function applyLanguage() {
+  const t = TRANSLATIONS[state.lang];
+  
+  // Set page dir and language
+  document.documentElement.lang = state.lang;
+
+  // Header buttons
+  document.getElementById('langBtn').textContent = t.langBtn;
+  document.getElementById('dashLangBtn').textContent = t.langBtn;
+
+  // Landing UI
+  document.getElementById('lblBadge').textContent = t.badge;
+  document.getElementById('lblHeroTitle').innerHTML = t.heroTitle;
+  document.getElementById('lblHeroSub').textContent = t.heroSub;
+  document.getElementById('lblStat1').innerHTML = t.stat1;
+  document.getElementById('lblStat2').innerHTML = t.stat2;
+  document.getElementById('lblStat3').innerHTML = t.stat3;
+  document.getElementById('lblCtaBtn').textContent = t.ctaBtn;
+  document.getElementById('lblLandingNote').textContent = t.landingNote;
+  document.getElementById('lblWhyTitle').textContent = t.whyTitle;
+  document.getElementById('lblWhy1Title').textContent = t.why1Title;
+  document.getElementById('lblWhy1Desc').textContent = t.why1Desc;
+  document.getElementById('lblWhy2Title').textContent = t.why2Title;
+  document.getElementById('lblWhy2Desc').textContent = t.why2Desc;
+  document.getElementById('lblWhy3Title').textContent = t.why3Title;
+  document.getElementById('lblWhy3Desc').textContent = t.why3Desc;
+
+  // Setup UI
+  document.getElementById('lblStep1Title').textContent = t.step1Title;
+  document.getElementById('lblStep1Sub').textContent = t.step1Sub;
+  document.getElementById('lblStep1Label').textContent = t.step1Label;
+  document.getElementById('step1btn').textContent = t.continueBtn;
+
+  document.getElementById('lblStep2Title').textContent = t.step2Title;
+  document.getElementById('lblStep2Sub').textContent = t.step2Sub;
+  document.getElementById('lblStep2Label1').textContent = t.step2Label1;
+  document.getElementById('lblStep2Label2').textContent = t.step2Label2;
+  document.getElementById('optPerDay1').textContent = t.optPerDay1;
+  document.getElementById('optPerDay2').textContent = t.optPerDay2;
+  document.getElementById('optPerDay3').textContent = t.optPerDay3;
+  document.getElementById('optPerDay4').textContent = t.optPerDay4;
+  document.getElementById('optYears1').textContent = t.optYears1;
+  document.getElementById('optYears2').textContent = t.optYears2;
+  document.getElementById('optYears3').textContent = t.optYears3;
+  document.getElementById('optYears4').textContent = t.optYears4;
+  document.getElementById('optYears5').textContent = t.optYears5;
+  document.getElementById('lblStep2Btn').textContent = t.continueBtn;
+
+  document.getElementById('lblStep3Title').textContent = t.step3Title;
+  document.getElementById('lblStep3Sub').textContent = t.step3Sub;
+  document.getElementById('lblStep3CommitSub').textContent = t.commitSub;
+  document.getElementById('lblStep3Btn').textContent = t.beginBtn;
+
+  // Dashboard UI
+  document.getElementById('lblSoberDays').textContent = t.soberDays;
+  document.getElementById('lblSosBtn').textContent = t.sosBtn;
+  document.getElementById('lblCheckInCardTitle').textContent = t.checkInCardTitle;
+  document.getElementById('lblCheckInQuestion').textContent = t.checkInQuestion;
+  document.getElementById('lblCheckInYes').textContent = t.checkInYes;
+  document.getElementById('lblCheckInNo').textContent = t.checkInNo;
+  document.getElementById('lblTipTitle').textContent = t.tipTitle;
+  document.getElementById('lblProgressTitle').textContent = t.progressTitle;
+  document.getElementById('lblSaved').textContent = t.saved;
+  document.getElementById('lblCravingsBeat').textContent = t.cravingsBeat;
+  document.getElementById('lblComplete').textContent = t.complete;
+  document.getElementById('lblMilestonesTitle').textContent = t.milestonesTitle;
+  document.getElementById('lblNextMilestonesTitle').textContent = t.nextMilestoneTitle;
+  
+  // Alternatives UI
+  document.getElementById('lblAltTitle').textContent = t.altTitle;
+  document.getElementById('lblAlt1Title').textContent = t.alt1Title;
+  document.getElementById('lblAlt1Desc').textContent = t.alt1Desc;
+  document.getElementById('lblAlt2Title').textContent = t.alt2Title;
+  document.getElementById('lblAlt2Desc').textContent = t.alt2Desc;
+  document.getElementById('lblAlt3Title').textContent = t.alt3Title;
+  document.getElementById('lblAlt3Desc').textContent = t.alt3Desc;
+  document.getElementById('lblAlt4Title').textContent = t.alt4Title;
+  document.getElementById('lblAlt4Desc').textContent = t.alt4Desc;
+
+  // Navigation
+  document.getElementById('lblNavHome').textContent = t.navHome;
+  document.getElementById('lblNavProgress').textContent = t.navProgress;
+  document.getElementById('lblNavSupport').textContent = t.navSupport;
+  document.getElementById('lblNavDoctor').textContent = t.navDoctor;
+
+  // SOS Overlays
+  document.getElementById('lblSosSubtitle').textContent = t.sosSubtitle;
+  document.getElementById('lblSosTryAnother').textContent = t.sosTryAnother;
+  document.getElementById('lblSosOk').textContent = t.sosOk;
+}
+
+// Navigation
+function goTo(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+  state.screen = screenId;
+  if (screenId === 'setup') updateSetupUI();
+  if (screenId === 'dashboard') updateDashboard();
+}
+
+// Setup
+function checkName() {
+  const val = document.getElementById('nameInput').value.trim();
+  document.getElementById('step1btn').disabled = val.length === 0;
+}
+
+function goStep(n) {
+  document.querySelectorAll('.setup-step').forEach(s => s.classList.remove('active'));
+  document.getElementById('step' + n).classList.add('active');
+  state.setupStep = n;
+  updateSetupUI();
+  if (n === 3) {
+    const name = document.getElementById('nameInput').value.trim();
+    const t = TRANSLATIONS[state.lang];
+    document.getElementById('commitQuote').textContent = t.commitQuote.replace('{name}', name);
+  }
+}
+
+function updateSetupUI() {
+  ['seg1','seg2','seg3'].forEach((id, i) => {
+    document.getElementById(id).classList.toggle('done', i < state.setupStep);
+  });
+}
+
+function startJourney() {
+  state.name = document.getElementById('nameInput').value.trim();
+  state.perDay = parseInt(document.getElementById('perDayInput').value);
+  state.quitDate = new Date();
+  state.quitDate.setDate(state.quitDate.getDate() - 1); // simulate day 1
+  state.daysSober = 1;
+  goTo('dashboard');
+}
+
+// Dashboard
+function updateDashboard() {
+  if (!state.quitDate) return;
+  const days = Math.floor((Date.now() - state.quitDate.getTime()) / (1000*60*60*24));
+  state.daysSober = Math.max(0, days);
+  const d = state.daysSober;
+  const t = TRANSLATIONS[state.lang];
+
+  document.getElementById('dashDay').textContent = t.dashDay.replace('{day}', d + 1);
+  document.getElementById('dashName').textContent = t.dashGreeting.replace('{name}', state.name);
+  document.getElementById('dayNum').textContent = d;
+  document.getElementById('progressFill').style.width = Math.min((d/30)*100, 100) + '%';
+  document.getElementById('progressNote').textContent = t.daysToMilestone.replace('{days}', Math.max(30-d, 0));
+
+  const saved = d * state.perDay * 10;
+  document.getElementById('moneySaved').textContent = '₹' + saved.toLocaleString();
+  document.getElementById('cravingsStat').textContent = state.cravingCount;
+  document.getElementById('percentStat').textContent = Math.round((d/30)*100) + '%';
+
+  // Tip
+  const tips = DAILY_TIPS[state.lang];
+  document.getElementById('tipText').textContent = '"' + tips[d % tips.length] + '"';
+
+  // Milestones
+  const row = document.getElementById('milestoneRow');
+  row.innerHTML = '';
+  const currentMilestones = MILESTONES[state.lang];
+  const next = currentMilestones.find(m => m.day > d) || currentMilestones[currentMilestones.length-1];
+  
+  currentMilestones.forEach(m => {
+    const done = d >= m.day;
+    const isnext = m.day === next.day && !done;
+    const el = document.createElement('div');
+    el.className = 'milestone' + (done ? ' done' : '') + (isnext ? ' next' : '');
+    
+    // Day Label translation
+    const dayText = state.lang === 'gu' ? `દિવસ ${m.day}` : `Day ${m.day}`;
+    el.innerHTML = `<div class="milestone-emoji">${m.emoji}</div><div class="milestone-day">${dayText}</div><div class="milestone-title">${m.title}</div>`;
+    row.appendChild(el);
+  });
+
+  // Next milestone
+  const milestoneDayText = state.lang === 'gu' ? `દિવસ ${next.day}` : `Day ${next.day}`;
+  document.getElementById('nextEmoji').textContent = next.emoji;
+  document.getElementById('nextTitle').textContent = `${milestoneDayText}: ${next.title}`;
+  document.getElementById('nextDesc').textContent = next.desc;
+  document.getElementById('nextDays').textContent = t.daysAway.replace('{days}', Math.max(next.day - d, 0));
+}
+
+// Check-in
+function checkIn(slipped) {
+  document.getElementById('checkin-q').style.display = 'none';
+  const res = document.getElementById('checkin-result');
+  res.style.display = 'block';
+  const t = TRANSLATIONS[state.lang];
+  
+  if (!slipped) {
+    document.getElementById('checkinEmoji').textContent = '🎉';
+    document.getElementById('checkinMsg').textContent = t.checkinYesResult;
+  } else {
+    document.getElementById('checkinEmoji').textContent = '💚';
+    document.getElementById('checkinMsg').textContent = t.checkinNoResult;
+  }
+  state.checkedIn = true;
+}
+
+// Craving / SOS
+function logCraving() {
+  state.cravingCount++;
+  document.getElementById('cravingsStat').textContent = state.cravingCount;
+  const cc = document.getElementById('cravingCount');
+  cc.style.display = 'block';
+  
+  const t = TRANSLATIONS[state.lang];
+  cc.textContent = t.cravingsLogged.replace('{count}', state.cravingCount);
+  openSOS(0);
+}
+
+function openSOS(idx) {
+  state.sosIndex = idx;
+  const currentExercises = SOS_EXERCISES[state.lang];
+  const ex = currentExercises[idx];
+  document.getElementById('sosTitle').textContent = '🧘 ' + ex.title;
+  const stepsEl = document.getElementById('sosSteps');
+  stepsEl.innerHTML = ex.steps.map(s => `<div class="sos-step"><div class="sos-dot"></div>${s}</div>`).join('');
+  startSOSTimer(ex.duration);
+  document.getElementById('sos-overlay').classList.add('visible');
+}
+
+function startSOSTimer(seconds) {
+  clearInterval(state.sosTimerInterval);
+  let t = seconds;
+  document.getElementById('sosTimerNum').textContent = t;
+  state.sosTimerInterval = setInterval(() => {
+    t--;
+    document.getElementById('sosTimerNum').textContent = t;
+    if (t <= 0) clearInterval(state.sosTimerInterval);
+  }, 1000);
+}
+
+function nextSOS() {
+  clearInterval(state.sosTimerInterval);
+  const currentExercises = SOS_EXERCISES[state.lang];
+  openSOS((state.sosIndex + 1) % currentExercises.length);
+}
+
+function closeSOS() {
+  clearInterval(state.sosTimerInterval);
+  document.getElementById('sos-overlay').classList.remove('visible');
+}
+
+// Initial application of default language
+applyLanguage();
+</script>
+</body>
+</html>

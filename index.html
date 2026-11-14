@@ -635,7 +635,67 @@ let state = {
   sosTimerInterval: null,
   lang: 'gu', // 'en' or 'gu' - Defaults to Gujarati
 };
+  
+// ==================================
+// LOCAL STORAGE - SAVE & LOAD
+// ==================================
 
+const STORAGE_KEY = "mavoMukoProgress";
+
+// Save progress
+function saveProgress() {
+  try {
+    const dataToSave = {
+      name: state.name,
+      perDay: state.perDay,
+      quitDate: state.quitDate
+        ? state.quitDate.toISOString()
+        : null,
+      cravingCount: state.cravingCount,
+      checkedIn: state.checkedIn,
+      lang: state.lang
+    };
+
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(dataToSave)
+    );
+  } catch (error) {
+    console.error("Save error:", error);
+  }
+}
+
+// Load progress
+function loadProgress() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+
+    if (!saved) return false;
+
+    const data = JSON.parse(saved);
+
+    state.name = data.name || "";
+    state.perDay = data.perDay || 4;
+    state.quitDate = data.quitDate
+      ? new Date(data.quitDate)
+      : null;
+    state.cravingCount = data.cravingCount || 0;
+    state.checkedIn = data.checkedIn || false;
+    state.lang = data.lang === "en" ? "en" : "gu";
+
+    return true;
+
+  } catch (error) {
+    console.error("Load error:", error);
+    return false;
+  }
+}
+
+// Reset progress
+function resetProgress() {
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
+}
 const TRANSLATIONS = {
   en: {
     langBtn: "ગુજરાતી",
@@ -853,6 +913,7 @@ const SOS_EXERCISES = {
 // Toggle Language Function
 function toggleLanguage() {
   state.lang = state.lang === 'en' ? 'gu' : 'en';
+  saveProgress();
   applyLanguage();
   if (state.screen === 'dashboard') {
     updateDashboard();
@@ -992,6 +1053,7 @@ function startJourney() {
   state.quitDate = new Date();
   state.quitDate.setDate(state.quitDate.getDate() - 1); // simulate day 1
   state.daysSober = 1;
+  saveProgress();
   goTo('dashboard');
 }
 
@@ -1059,11 +1121,13 @@ function checkIn(slipped) {
     document.getElementById('checkinMsg').textContent = t.checkinNoResult;
   }
   state.checkedIn = true;
+  saveProgress();
 }
 
 // Craving / SOS
 function logCraving() {
   state.cravingCount++;
+  saveProgress();
   document.getElementById('cravingsStat').textContent = state.cravingCount;
   const cc = document.getElementById('cravingCount');
   cc.style.display = 'block';
@@ -1106,8 +1170,20 @@ function closeSOS() {
   document.getElementById('sos-overlay').classList.remove('visible');
 }
 
-// Initial application of default language
+
+// ==================================
+// INITIALIZE WEBSITE
+// ==================================
+
+const hasSavedProgress = loadProgress();
+
 applyLanguage();
+
+if (hasSavedProgress && state.quitDate) {
+  goTo('dashboard');
+} else {
+  goTo('landing');
+}
 </script>
 </body>
 </html>

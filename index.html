@@ -193,6 +193,15 @@
   .primary-btn:hover { transform:translateY(-1px); }
   .primary-btn:disabled { opacity:0.5; cursor:not-allowed; transform:none; }
 
+  .reset-btn {
+    display:block; width:100%; margin:0 0 16px; padding:11px 16px;
+    border:1px solid #d9a39a; border-radius:12px;
+    background:#fff7f5; color:#a33b2b; font-size:13px;
+    font-weight:700; cursor:pointer;
+    font-family:'DM Sans', 'Noto Sans Gujarati', sans-serif;
+  }
+  .reset-btn:hover { background:#ffefeb; }
+
   .commit-box {
     background:linear-gradient(135deg, var(--softGreen), #D0EBD8);
     border-radius:20px; padding:24px; margin-bottom:32px;
@@ -426,7 +435,7 @@
         </div>
       </div>
 
-      <button class="cta-btn" id="lblCtaBtn"onclick="goTo('setup')">Start My Quit Journey →</button>
+      <button class="cta-btn" id="lblCtaBtn" onclick="goTo('setup')">Start My Quit Journey →</button>
       <p class="landing-note" id="lblLandingNote">No sign-up needed · Start right now</p>
     </div>
 
@@ -513,7 +522,7 @@
     </div>
 
     <div class="content">
-<button class="primary-btn"onclick="resetJourney()">Reset My Journey</button>
+<button class="reset-btn" id="resetJourneyBtn" onclick="resetJourney()">Reset My Journey</button>
       <div class="card" style="padding:16px" data-tab="home">
         <button class="sos-btn" id="lblSosBtn" onclick="logCraving()">🚨 SOS — Craving Right Now!</button>
         <p class="craving-count" id="cravingCount" style="display:none"></p>
@@ -523,7 +532,7 @@
         <p class="card-title" id="lblCheckInCardTitle">Today's Check-In</p>
         <div id="checkin-q">
           <p id="lblCheckInQuestion" style="font-size:15px;margin-bottom:16px;color:#555;font-family:'DM Sans', 'Noto Sans Gujarati', sans-serif;">Did you use mava today?</p>
-          <div class="checkin-row"data-tab="home">
+          <div class="checkin-row">
             <button class="checkin-yes" id="lblCheckInYes" onclick="checkIn(false)">✅ No, I'm clean!</button>
             <button class="checkin-no" id="lblCheckInNo" onclick="checkIn(true)">😔 I slipped</button>
           </div>
@@ -534,7 +543,7 @@
         </div>
       </div>
 
-      <div class="card tip-card"data-tab="home">
+      <div class="card tip-card" data-tab="home">
         <p class="card-title" id="lblTipTitle">Today's Tip</p>
         <p class="tip-text" id="tipText"></p>
       </div>
@@ -1013,32 +1022,27 @@ function applyLanguage() {
   document.getElementById('lblAlt3Desc').textContent = t.alt3Desc;
   document.getElementById('lblAlt4Title').textContent = t.alt4Title;
   document.getElementById('lblAlt4Desc').textContent = t.alt4Desc;
-// Home and Progress Tabs
-function setTab(tabName, button) {
-
-  // Show only selected tab cards
-  document.querySelectorAll('.content > .card').forEach(card => {
-    card.style.display =
-      card.dataset.tab === tabName ? 'block' : 'none';
-  });
-
-  // Update active navigation button
-  document.querySelectorAll('.nav-btn').forEach(btn => {
-    btn.classList.remove('active');
-  });
-button.classList.add('active');
-}
   // Navigation
   document.getElementById('lblNavHome').textContent = t.navHome;
   document.getElementById('lblNavProgress').textContent = t.navProgress;
-  document.getElementById('lblNavSupport').textContent = t.navSupport;
-  document.getElementById('lblNavDoctor').textContent = t.navDoctor;
+  document.getElementById('resetJourneyBtn').textContent =
+    state.lang === 'gu' ? 'મારી સફર રીસેટ કરો' : 'Reset My Journey';
 
   // SOS Overlays
   document.getElementById('lblSosSubtitle').textContent = t.sosSubtitle;
   document.getElementById('lblSosTryAnother').textContent = t.sosTryAnother;
   document.getElementById('lblSosOk').textContent = t.sosOk;
-  updateJourneyButton();
+}
+
+// Home and Progress tabs (global function used by the navigation buttons)
+function setTab(tabName, button) {
+  document.querySelectorAll('.content > .card[data-tab]').forEach(card => {
+    card.style.display = card.dataset.tab === tabName ? 'block' : 'none';
+  });
+
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.classList.toggle('active', btn === button);
+  });
 }
 
 // Navigation
@@ -1076,51 +1080,30 @@ function updateSetupUI() {
 
 function startJourney() {
   state.name = document.getElementById('nameInput').value.trim();
-  state.perDay = parseInt(document.getElementById('perDayInput').value);
+  state.perDay = parseInt(document.getElementById('perDayInput').value, 10) || 4;
   state.quitDate = new Date();
-  state.quitDate.setDate(state.quitDate.getDate() - 1);
+  state.quitDate.setDate(state.quitDate.getDate() - 1); // Day 1 starts today
   state.daysSober = 1;
+  state.cravingCount = 0;
+  state.checkedIn = false;
 
+  // Save the new journey so it remains after refreshing the page.
+  saveProgress();
+
+  // Start on the Home tab. The landing-page button always remains a Start button.
   goTo('dashboard');
-  updateJourneyButton();
-  setTab('home', document.querySelector('.nav-btn'));
-}
-
-function updateJourneyButton() {
-  const btn = document.getElementById('lblCtaBtn');
-
-  if (!btn) return;
-
-  if (state.quitDate) {
-    btn.textContent = state.lang === 'gu'
-      ? 'મારી સફર રીસેટ કરો'
-      : 'Reset My Journey';
-
-    btn.onclick = resetJourney;
-  } else {
-    btn.textContent = state.lang === 'gu'
-      ? 'મારી સફર શરૂ કરો →'
-      : 'Start My Quit Journey →';
-
-    btn.onclick = () => goTo('setup');
-  }
-}
-
-function handleJourneyButton() {
-  if (state.quitDate) {
-    resetJourney();
-  } else {
-    goTo('setup');
-  }
+  setTab('home', document.querySelector('.nav-btn[onclick*="home"]'));
 }
 
 function resetJourney() {
-
   const message = state.lang === 'gu'
     ? 'શું ખરેખર તમે તમારી સફર રીસેટ કરવા માંગો છો?'
     : 'Are you sure you want to reset your journey?';
 
+  // Confirmation is shown only from this separate Reset button.
   if (!confirm(message)) return;
+
+  localStorage.removeItem(STORAGE_KEY);
 
   state.name = '';
   state.perDay = 4;
@@ -1131,11 +1114,17 @@ function resetJourney() {
   state.setupStep = 1;
 
   document.getElementById('nameInput').value = '';
+  document.getElementById('perDayInput').value = '4';
+  document.getElementById('step1btn').disabled = true;
   document.getElementById('checkin-q').style.display = 'block';
   document.getElementById('checkin-result').style.display = 'none';
+  document.getElementById('cravingCount').style.display = 'none';
 
+  goStep(1);
   goTo('landing');
+  applyLanguage();
 }
+
 // Dashboard
 function updateDashboard() {
   if (!state.quitDate) return;
@@ -1260,6 +1249,7 @@ applyLanguage();
 
 if (hasSavedProgress && state.quitDate) {
   goTo('dashboard');
+  setTab('home', document.querySelector('.nav-btn[onclick*="home"]'));
 } else {
   goTo('landing');
 }

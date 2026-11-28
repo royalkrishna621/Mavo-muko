@@ -91,7 +91,14 @@
     width:200px; height:200px; border-radius:50%;
     background:rgba(255,107,0,0.07); pointer-events:none;
   }
+/* Fix Landing Page visibility */
+#landing.screen {
+  display: none;
+}
 
+#landing.screen.active {
+  display: flex;
+}
   .landing-hero { width:100%; text-align:center; padding:60px 32px 40px; }
 
   .badge {
@@ -419,7 +426,7 @@
         </div>
       </div>
 
-      <button class="cta-btn" id="lblCtaBtn" onclick="handleJourneyButton()">Start My Quit Journey →</button>
+      <button class="cta-btn" id="lblCtaBtn"onclick="goTo('setup')">Start My Quit Journey →</button>
       <p class="landing-note" id="lblLandingNote">No sign-up needed · Start right now</p>
     </div>
 
@@ -506,7 +513,7 @@
     </div>
 
     <div class="content">
-
+<button class="primary-btn"onclick="resetJourney()">Reset My Journey</button>
       <div class="card" style="padding:16px" data-tab="home">
         <button class="sos-btn" id="lblSosBtn" onclick="logCraving()">🚨 SOS — Craving Right Now!</button>
         <p class="craving-count" id="cravingCount" style="display:none"></p>
@@ -1019,8 +1026,7 @@ function setTab(tabName, button) {
   document.querySelectorAll('.nav-btn').forEach(btn => {
     btn.classList.remove('active');
   });
-
-  button.classList.add('active');
+button.classList.add('active');
 }
   // Navigation
   document.getElementById('lblNavHome').textContent = t.navHome;
@@ -1077,6 +1083,7 @@ function startJourney() {
 
   goTo('dashboard');
   updateJourneyButton();
+  setTab('home', document.querySelector('.nav-btn'));
 }
 
 function updateJourneyButton() {
@@ -1108,25 +1115,27 @@ function handleJourneyButton() {
 }
 
 function resetJourney() {
+
   const message = state.lang === 'gu'
-    ? 'શું તમે ખરેખર તમારી સફર રીસેટ કરવા માંગો છો?'
+    ? 'શું ખરેખર તમે તમારી સફર રીસેટ કરવા માંગો છો?'
     : 'Are you sure you want to reset your journey?';
 
   if (!confirm(message)) return;
 
   state.name = '';
-  state.perDay = 0;
+  state.perDay = 4;
   state.quitDate = null;
   state.daysSober = 0;
   state.cravingCount = 0;
   state.checkedIn = false;
+  state.setupStep = 1;
 
   document.getElementById('nameInput').value = '';
+  document.getElementById('checkin-q').style.display = 'block';
+  document.getElementById('checkin-result').style.display = 'none';
 
   goTo('landing');
-  updateJourneyButton();
 }
-
 // Dashboard
 function updateDashboard() {
   if (!state.quitDate) return;

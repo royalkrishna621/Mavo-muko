@@ -507,16 +507,16 @@
 
     <div class="content">
 
-      <div class="card" style="padding:16px">
+      <div class="card" style="padding:16px" data-tab="home">
         <button class="sos-btn" id="lblSosBtn" onclick="logCraving()">🚨 SOS — Craving Right Now!</button>
         <p class="craving-count" id="cravingCount" style="display:none"></p>
       </div>
 
-      <div class="card">
+      <div class="card" data-tab="home">
         <p class="card-title" id="lblCheckInCardTitle">Today's Check-In</p>
         <div id="checkin-q">
           <p id="lblCheckInQuestion" style="font-size:15px;margin-bottom:16px;color:#555;font-family:'DM Sans', 'Noto Sans Gujarati', sans-serif;">Did you use mava today?</p>
-          <div class="checkin-row">
+          <div class="checkin-row"data-tab="home">
             <button class="checkin-yes" id="lblCheckInYes" onclick="checkIn(false)">✅ No, I'm clean!</button>
             <button class="checkin-no" id="lblCheckInNo" onclick="checkIn(true)">😔 I slipped</button>
           </div>
@@ -527,12 +527,12 @@
         </div>
       </div>
 
-      <div class="card tip-card">
+      <div class="card tip-card"data-tab="home">
         <p class="card-title" id="lblTipTitle">Today's Tip</p>
         <p class="tip-text" id="tipText"></p>
       </div>
 
-      <div class="card">
+      <div class="card" data-tab="progress">
         <p class="card-title" id="lblProgressTitle">Your Progress</p>
         <div class="stats-row">
           <div class="stat-card">
@@ -550,12 +550,12 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-tab="progress">
         <p class="card-title" id="lblMilestonesTitle">Milestones</p>
         <div class="milestone-row" id="milestoneRow"></div>
       </div>
 
-      <div class="card next-milestone-card">
+      <div class="card next-milestone-card" data-tab="progress">
         <p class="card-title" id="lblNextMilestonesTitle">Next Milestone</p>
         <div class="next-ms-row">
           <span class="next-ms-emoji" id="nextEmoji">🌱</span>
@@ -567,7 +567,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-tab="home">
         <p class="card-title" id="lblAltTitle">Healthy Alternatives</p>
         <div class="alt-item">
           <span class="alt-emoji">🌿</span>
@@ -600,11 +600,16 @@
       </div>
 
     </div><nav class="nav">
-      <button class="nav-btn active" onclick=""><span class="nav-icon">🏠</span><span id="lblNavHome">Home</span></button>
-      <button class="nav-btn" onclick=""><span class="nav-icon">📊</span><span id="lblNavProgress">Progress</span></button>
-      <button class="nav-btn" onclick=""><span class="nav-icon">🤝</span><span id="lblNavSupport">Support</span></button>
-      <button class="nav-btn" onclick=""><span class="nav-icon">⚕️</span><span id="lblNavDoctor">Doctor</span></button>
-    </nav>
+  <button class="nav-btn active" onclick="setTab('home', this)">
+    <span class="nav-icon">🏠</span>
+    <span id="lblNavHome">Home</span>
+  </button>
+
+  <button class="nav-btn" onclick="setTab('progress', this)">
+    <span class="nav-icon">📊</span>
+    <span id="lblNavProgress">Progress</span>
+  </button>
+</nav>
   </div>
 
   <div id="sos-overlay">
@@ -1001,7 +1006,22 @@ function applyLanguage() {
   document.getElementById('lblAlt3Desc').textContent = t.alt3Desc;
   document.getElementById('lblAlt4Title').textContent = t.alt4Title;
   document.getElementById('lblAlt4Desc').textContent = t.alt4Desc;
+// Home and Progress Tabs
+function setTab(tabName, button) {
 
+  // Show only selected tab cards
+  document.querySelectorAll('.content > .card').forEach(card => {
+    card.style.display =
+      card.dataset.tab === tabName ? 'block' : 'none';
+  });
+
+  // Update active navigation button
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.classList.remove('active');
+  });
+
+  button.classList.add('active');
+}
   // Navigation
   document.getElementById('lblNavHome').textContent = t.navHome;
   document.getElementById('lblNavProgress').textContent = t.navProgress;

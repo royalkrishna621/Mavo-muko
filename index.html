@@ -419,7 +419,7 @@
         </div>
       </div>
 
-      <button class="cta-btn" id="lblCtaBtn" onclick="goTo('setup')">Start My Quit Journey →</button>
+      <button class="cta-btn" id="lblCtaBtn" onclick="handleJourneyButton()">Start My Quit Journey →</button>
       <p class="landing-note" id="lblLandingNote">No sign-up needed · Start right now</p>
     </div>
 
@@ -1012,6 +1012,7 @@ function applyLanguage() {
   document.getElementById('lblSosSubtitle').textContent = t.sosSubtitle;
   document.getElementById('lblSosTryAnother').textContent = t.sosTryAnother;
   document.getElementById('lblSosOk').textContent = t.sosOk;
+  updateJourneyButton();
 }
 
 // Navigation
@@ -1051,10 +1052,59 @@ function startJourney() {
   state.name = document.getElementById('nameInput').value.trim();
   state.perDay = parseInt(document.getElementById('perDayInput').value);
   state.quitDate = new Date();
-  state.quitDate.setDate(state.quitDate.getDate() - 1); // simulate day 1
+  state.quitDate.setDate(state.quitDate.getDate() - 1);
   state.daysSober = 1;
-  saveProgress();
+
   goTo('dashboard');
+  updateJourneyButton();
+}
+
+function updateJourneyButton() {
+  const btn = document.getElementById('lblCtaBtn');
+
+  if (!btn) return;
+
+  if (state.quitDate) {
+    btn.textContent = state.lang === 'gu'
+      ? 'મારી સફર રીસેટ કરો'
+      : 'Reset My Journey';
+
+    btn.onclick = resetJourney;
+  } else {
+    btn.textContent = state.lang === 'gu'
+      ? 'મારી સફર શરૂ કરો →'
+      : 'Start My Quit Journey →';
+
+    btn.onclick = () => goTo('setup');
+  }
+}
+
+function handleJourneyButton() {
+  if (state.quitDate) {
+    resetJourney();
+  } else {
+    goTo('setup');
+  }
+}
+
+function resetJourney() {
+  const message = state.lang === 'gu'
+    ? 'શું તમે ખરેખર તમારી સફર રીસેટ કરવા માંગો છો?'
+    : 'Are you sure you want to reset your journey?';
+
+  if (!confirm(message)) return;
+
+  state.name = '';
+  state.perDay = 0;
+  state.quitDate = null;
+  state.daysSober = 0;
+  state.cravingCount = 0;
+  state.checkedIn = false;
+
+  document.getElementById('nameInput').value = '';
+
+  goTo('landing');
+  updateJourneyButton();
 }
 
 // Dashboard
